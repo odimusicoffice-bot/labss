@@ -99,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         profile,
         loading,
-        isAdmin: profile?.role === 'admin' || user?.email === 'odimusic.office@gmail.com',
+        isAdmin: user?.email === 'odimusic.office@gmail.com',
         isVip: profile?.role === 'vip' || profile?.role === 'admin',
         signUp,
         signIn,
