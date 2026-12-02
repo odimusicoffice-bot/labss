@@ -36,9 +36,9 @@ export default function AuditionAdminTab() {
           location: settingsRes.data.location ?? '',
         });
       }
-      if (filesRes) {
+      if (filesRes.data) {
         setFiles(
-          filesRes
+          filesRes.data
             .filter((f) => f.name && !f.name.startsWith('.'))
             .map((f) => ({
               id: f.name,

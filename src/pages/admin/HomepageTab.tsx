@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Loader2, Plus, Trash2, Upload, Check, AlertCircle, Music4, Building2 } from 'lucide-react';
 import { useAutosave } from '@/lib/useAutosave';
 import {
@@ -9,7 +9,13 @@ import {
 } from '@/lib/homepageContent';
 import { supabase } from '@/lib/supabase';
 
-type PartnerDraft = Pick<Partner, 'name' | 'location' | 'tiktok_url' | 'website_url' | 'telegram_url'>;
+type PartnerDraft = {
+  name: string;
+  location: string;
+  tiktok_url: string;
+  website_url: string;
+  telegram_url: string;
+};
 
 const emptyPartner: PartnerDraft = {
   name: '',

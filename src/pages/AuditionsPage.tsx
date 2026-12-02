@@ -1,5 +1,6 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, Upload, Check } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 
 interface AuditionsPageProps {
   onBack: () => void;
