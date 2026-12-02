@@ -12,16 +12,20 @@ import ManageArtistsTab from '@/pages/admin/ManageArtistsTab';
 import SupportContactsTab from '@/pages/admin/SupportContactsTab';
 import AboutTab from '@/pages/admin/AboutTab';
 import RequestsTab from '@/pages/admin/RequestsTab';
+import HomepageTab from '@/pages/admin/HomepageTab';
+import AuditionAdminTab from '@/pages/admin/AuditionAdminTab';
 
 interface AdminPanelProps {
   onBack: () => void;
 }
 
-type Tab = 'overview' | 'content' | 'users' | 'artists' | 'support' | 'about' | 'requests';
+type Tab = 'overview' | 'content' | 'homepage' | 'audition' | 'users' | 'artists' | 'support' | 'about' | 'requests';
 
 const tabs: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'content', label: 'Site Content', icon: FileEdit },
+  { id: 'homepage', label: 'Homepage', icon: ImagePlus },
+  { id: 'audition', label: 'AUDITION', icon: Star },
   { id: 'users', label: 'Manage Users', icon: Users },
   { id: 'artists', label: 'Artists', icon: Star },
   { id: 'support', label: 'Support', icon: LifeBuoy },
@@ -525,6 +529,12 @@ const formatDate = (iso: string) =>
               )}
             </>
           )}
+
+          {/* Homepage (New Release + Partners) */}
+          {activeTab === 'homepage' && <HomepageTab />}
+
+          {/* AUDITION global */}
+          {activeTab === 'audition' && <AuditionAdminTab />}
 
           {/* Manage Artists */}
           {activeTab === 'artists' && <ManageArtistsTab />}

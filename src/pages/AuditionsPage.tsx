@@ -208,9 +208,36 @@ function ToggleButton({
 }
 
 function GlobalList() {
+  const [casting, setCasting] = useState(globalCasting);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase
+      .from('audition_settings')
+      .select('title, location')
+      .eq('id', 1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!mounted || !data) return;
+        if (data.title || data.location) {
+          setCasting((prev) => [
+            {
+              name: data.title || 'AUDITION GLOBAL',
+              country: data.location || 'Worldwide',
+              url: 'https://t.me/odilabs',
+            },
+            ...prev,
+          ]);
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <div className="flex flex-col gap-2">
-      {globalCasting.map((item) => (
+      {casting.map((item) => (
         <a
           key={item.name}
           href={item.url}

@@ -1,7 +1,17 @@
 import { useRef, useState, useEffect } from 'react';
-import { Play } from 'lucide-react';
-import { artists, partners } from '@/data/artists';
+import { Play, ExternalLink, Music4 } from 'lucide-react';
+import { artists } from '@/data/artists';
 import { supabase } from '@/lib/supabase';
+
+interface PartnerCard {
+  id: string;
+  name: string;
+  location: string;
+  logo_url: string | null;
+  tiktok_url: string | null;
+  website_url: string | null;
+  telegram_url: string | null;
+}
 
 const ROSTER_WIDTH = 280;
 const ROSTER_HEIGHT = 350;
@@ -10,6 +20,24 @@ export default function RosterSection() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<number>(artists[0].id);
   const [jetImage, setJetImage] = useState(artists[0].cover);
+  const [partners, setPartners] = useState<PartnerCard[]>([]);
+  const [openPartnerId, setOpenPartnerId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    supabase
+      .from('partners')
+      .select('id, name, location, logo_url, tiktok_url, website_url, telegram_url')
+      .order('sort_order', { ascending: true })
+      .then(({ data }) => {
+        if (mounted && data) setPartners(data as PartnerCard[]);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -139,20 +167,57 @@ export default function RosterSection() {
         </h2>
 
         <div className="no-scrollbar flex items-center gap-3 overflow-x-auto overscroll-x-contain pb-2 pr-6 touch-pan-x">
-          {partners.map((p) => (
-            <div
-              key={p.id}
-              className="flex shrink-0 items-center gap-3 rounded-full bg-white px-5 py-3 shadow-[0_0_18px_rgba(59,130,246,0.28)]"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A0A0A] text-xs font-bold text-white">
-                {p.name.charAt(0)}
-              </span>
-              <div className="flex flex-col leading-tight">
-                <span className="text-sm font-semibold text-[#0A0A0A]">{p.name}</span>
-                <span className="text-xs text-[#888888]">{p.subtitle}</span>
+          {partners.map((p) => {
+            const isOpen = openPartnerId === p.id;
+            const links = [
+              { label: 'TikTok', url: p.tiktok_url },
+              { label: 'Website', url: p.website_url },
+              { label: 'Telegram', url: p.telegram_url },
+            ].filter((l): l is { label: string; url: string } => Boolean(l.url));
+
+            return (
+              <div key={p.id} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setOpenPartnerId(isOpen ? null : p.id)}
+                  className={`flex items-center gap-3 rounded-full px-5 py-3 shadow-[0_0_18px_rgba(244,114,182,0.28)] transition-shadow hover:shadow-[0_0_24px_rgba(244,114,182,0.45)] ${
+                    isOpen ? 'bg-[#F472B6] text-white' : 'bg-white'
+                  }`}
+                >
+                  {p.logo_url ? (
+                    <img src={p.logo_url} alt="" className="h-8 w-8 rounded-full object-cover" />
+                  ) : (
+                    <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
+                      isOpen ? 'bg-white text-[#F472B6]' : 'bg-[#0A0A0A] text-white'
+                    }`}>
+                      {p.name.charAt(0)}
+                    </span>
+                  )}
+                  <span className="flex flex-col leading-tight">
+                    <span className={`text-sm font-semibold ${isOpen ? 'text-white' : 'text-[#0A0A0A]'}`}>{p.name}</span>
+                    <span className={`text-xs ${isOpen ? 'text-white/80' : 'text-[#888888]'}`}>{p.location}</span>
+                  </span>
+                </button>
+
+                {isOpen && links.length > 0 && (
+                  <div className="absolute left-0 top-full z-20 mt-2 w-44 overflow-hidden rounded-2xl border border-[#F472B6]/25 bg-[#0A0A0A]/95 shadow-xl backdrop-blur-md">
+                    {links.map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-2 px-4 py-3 text-sm text-white transition-colors hover:bg-[#F472B6]/15"
+                      >
+                        {link.label}
+                        <ExternalLink size={13} strokeWidth={1.75} className="text-[#F472B6]" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </>
