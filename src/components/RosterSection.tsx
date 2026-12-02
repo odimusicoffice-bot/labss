@@ -167,7 +167,12 @@ export default function RosterSection() {
         </h2>
 
         <div className="no-scrollbar flex items-center gap-3 overflow-x-auto overscroll-x-contain pb-2 pr-6 touch-pan-x">
-          {partners.map((p) => {
+          {partners.length === 0 ? (
+            <div className="flex w-full items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-10">
+              <p className="text-sm text-[#666666]">No partners yet</p>
+            </div>
+          ) : (
+            partners.map((p) => {
             const isOpen = openPartnerId === p.id;
             const links = [
               { label: 'TikTok', url: p.tiktok_url },
@@ -217,7 +222,8 @@ export default function RosterSection() {
                 )}
               </div>
             );
-          })}
+            })
+          )}
         </div>
       </section>
     </>
